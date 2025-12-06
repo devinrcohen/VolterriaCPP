@@ -21,8 +21,8 @@ enum class Face : int { Left = -1, Right = 1 };
 enum class SpeciesRole : int { Prey = 0, Predator = 1 };
 
 // Default creature counts for a fresh field.
-constexpr std::size_t numprey_default  = 200;
-constexpr std::size_t numpred_default  = 20;
+constexpr std::size_t numprey_default  = 50;
+constexpr std::size_t numpred_default  = 10;
 
 // Maximum recommended speed (units / second). This is used by the
 // acceleration logic to keep velocities from exploding.

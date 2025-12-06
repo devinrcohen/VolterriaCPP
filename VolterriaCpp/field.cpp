@@ -31,10 +31,23 @@ Field::Field(const Settings& settings)
     initializeGrass();
 }
 
+void Field::ResetFromSettings()
+{
+    creatures_.clear();
+    grassPatches_.clear();
+    x_dist_ = std::uniform_real_distribution<float>(settings_.x_min, settings_.x_max);
+    y_dist_ = std::uniform_real_distribution<float>(settings_.y_min, settings_.y_max);
+    v_dist_ = std::uniform_real_distribution<float>(-settings_.vmax, settings_.vmax);
+    // reset internal time, counters, etc.
+    //  time_ = 0.0f; // not (yet) a thing
+    initializeCreatures();
+    initializeGrass();
+}
+
 void Field::initializeCreatures()
 {
     creatures_.clear();
-    creatures_.reserve(settings_.numprey + settings_.numpred);
+    creatures_.reserve((settings_.numprey + settings_.numpred) * 4.0); // preallocate for higher population
 
     // Spawn prey.
     for (std::size_t i = 0; i < settings_.numprey; ++i)
@@ -191,7 +204,7 @@ std::vector<CreatureState> Field::snapshot() const
 
 void Field::initializeGrass()
 {
-    grass_patches_.clear();
+    grassPatches_.clear();
     
     const int rows = settings_.grass_patch_rows;
     const int cols = settings_.grass_patch_cols;
@@ -217,7 +230,7 @@ void Field::initializeGrass()
             g.radius = r;
             g.max_health = settings_.grass_max_health;
             g.health = g.max_health;
-            grass_patches_.push_back(g);
+            grassPatches_.push_back(g);
         }
     }
 }
@@ -225,7 +238,7 @@ void Field::initializeGrass()
 void Field::handleGrass(float dt)
 {
     // Regrow all patches
-    for (GrassPatch& g : grass_patches_)
+    for (GrassPatch& g : grassPatches_)
     {
         g.update(dt, settings_.grass_regrow_rate);
     }
@@ -253,12 +266,12 @@ void Field::handleGrass(float dt)
 //        }
     float eatCapacity = settings_.grass_eat_rate * dt; // units of health per second
 
-    for (GrassPatch& g : grass_patches_) {
+    for (GrassPatch& g : grassPatches_) {
         if (g.health <= 0.0f) continue;
 
         float remaining = eatCapacity;
 
-        for (Creature& c : creatures_) {
+        for (Creature& c : creatures_) { // 12/5/2025 - does this even check to see if the creature is on the grass patch, or is a prey?
             if (remaining <= 0.0f) break;
             // same filters: alive, prey, hungry, contains(...)
             float bite = std::min(1.0f, remaining);
@@ -269,4 +282,38 @@ void Field::handleGrass(float dt)
     }
 
     
+}
+
+void Field::SetNumPrey(int num) {
+    settings_.numprey = num;
+}
+
+void Field::SetNumPred(int num) {
+    settings_.numpred = num;
+}
+
+void Field::SetFieldDimensions(float width, float height)
+{
+    settings_.x_max = settings_.x_min + width;
+    settings_.y_max = settings_.y_min + height;
+}
+
+void Field::SetFieldWidth(float width)
+{
+    settings_.x_max = settings_.x_min + width;
+}
+
+void Field::SetFieldHeight(float height)
+{
+    settings_.y_max = settings_.y_min + height;
+}
+
+void Field::SetPreyMaxAge(float age)
+{
+    settings_.prey_max_age = age;
+}
+
+void Field::SetPredMaxAge(float age)
+{
+    settings_.pred_max_age = age;
 }

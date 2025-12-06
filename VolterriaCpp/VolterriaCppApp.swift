@@ -11,7 +11,7 @@ import SwiftUI
 struct VolterriaCppApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            VolterriaSimulationView()
         }
     }
 }

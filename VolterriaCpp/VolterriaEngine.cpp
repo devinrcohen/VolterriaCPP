@@ -1,14 +1,27 @@
+//
+//  VolterriaEngine.cpp
+//  VolterriaCpp
+//
+//  Created by Devin R Cohen on 12/4/25.
+//
+
+
 // VolterriaEngine.cpp
 #include "VolterriaEngine.hpp"
 
 // You’ll adapt these calls to whatever Field actually exposes.
 VolterriaEngine::VolterriaEngine()
-    : field_{} // maybe pass Settings, etc.
+    : field_(Settings{}) // maybe pass Settings, etc.
 {
     // TODO: initialize grass, population, etc. as needed
 }
 
-void VolterriaEngine::stepWithDeltaTime(double dt) {
+void VolterriaEngine::ResetSimulation()
+{
+    field_.ResetFromSettings();
+}
+
+void VolterriaEngine::step(double dt) {
     field_.step(static_cast<float>(dt)); // or however your Field steps
 }
 
@@ -37,20 +50,38 @@ std::vector<VGrassPatchSnapshot> VolterriaEngine::grassSnapshot() const {
     out.reserve(patches.size());
     for (auto const& p : patches) {
         VGrassPatchSnapshot s;
-        s.x = p.position().x;
-        s.y = p.position().y;
-        s.radius = p.radius();
+        s.x = p.center.x;
+        s.y = p.center.y;
+        s.radius = p.radius;
         s.normalizedHealth = p.healthNormalized();
         out.push_back(s);
     }
     return out;
 }
 
-void VolterriaEngine::setDefaultPopulation(int prey, int pred) {
-    field_.resetPopulation(prey, pred); // you’ll hook this to whatever you have
+//void VolterriaEngine::setDefaultPopulation(int prey, int pred) {
+//    field_.resetPopulation(prey, pred); // you’ll hook this to whatever you have
+//}
+
+
+// Settings setters
+void VolterriaEngine::SetDefaultPopulation(int prey, int pred)
+{
+    field_.SetNumPrey(prey);
+    field_.SetNumPred(pred);
 }
 
-float VolterriaEngine::worldXMin() const { return field_.worldXMin(); }
-float VolterriaEngine::worldXMax() const { return field_.worldXMax(); }
-float VolterriaEngine::worldYMin() const { return field_.worldYMin(); }
-float VolterriaEngine::worldYMax() const { return field_.worldYMax(); }
+void VolterriaEngine::SetWorldDimensions(float width, float height)
+{
+    field_.SetFieldDimensions(width, height);
+}
+
+void VolterriaEngine::SetFieldWidth(float width)
+{
+    field_.SetFieldWidth(width);
+}
+
+void VolterriaEngine::SetFieldHeight(float height)
+{
+    field_.SetFieldHeight(height);
+}
